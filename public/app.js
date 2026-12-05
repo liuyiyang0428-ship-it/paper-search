@@ -135,6 +135,20 @@ function setLoading(on) {
 }
 
 /* ---------------- 检索 ---------------- */
+const CJK_RE = /[\u3400-\u9fff]/;
+const isBadTranslation = (t) => !t || /MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID|TOO MANY REQUESTS/i.test(t);
+
+// 服务器翻译在部分机房 IP 上会被限流；浏览器端用访问者自己的 IP 兜底
+async function clientTranslateToEn(text) {
+  const url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(text) + '&langpair=zh-CN%7Cen';
+  const res = await fetch(url, { signal: AbortSignal.timeout(9000) });
+  if (!res.ok) throw new Error('mymemory ' + res.status);
+  const j = await res.json();
+  const t = j && j.responseData && j.responseData.translatedText;
+  if (isBadTranslation(t)) throw new Error('mymemory 返回异常');
+  return t.trim();
+}
+
 async function runSearch(rawQ) {
   const q = String(rawQ || '').trim();
   if (!q || state.loading) return;
@@ -149,8 +163,32 @@ async function runSearch(rawQ) {
   history.replaceState(null, '', '?q=' + encodeURIComponent(q));
   setLoading(true);
 
+  let searchQ = q;
+  let clientEn = '';
+  if (state.translate && CJK_RE.test(q)) {
+    try {
+      const r = await fetch('/api/translate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: q, to: 'en' }),
+      });
+      const j = await r.json();
+      if (r.ok && j.text && !isBadTranslation(j.text)) clientEn = j.text;
+    } catch (e) {
+      /* 服务器翻译不可用时走浏览器兜底 */
+    }
+    if (!clientEn) {
+      try {
+        clientEn = await clientTranslateToEn(q);
+      } catch (e) {
+        clientEn = '';
+      }
+    }
+    if (clientEn && clientEn.toLowerCase() !== q.toLowerCase()) searchQ = clientEn;
+  }
+
   const params = new URLSearchParams({
-    q,
+    q: searchQ,
     sources: [...state.enabled].join(','),
     limit: '30',
     translate: state.translate ? '1' : '0',
@@ -160,6 +198,10 @@ async function runSearch(rawQ) {
     const res = await fetch('/api/search?' + params.toString());
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || '检索失败');
+    if (clientEn) {
+      data.query = q;
+      data.queryEn = clientEn;
+    }
     state.data = data;
     $('#export').disabled = false;
     $('#cnLinks').hidden = false;
