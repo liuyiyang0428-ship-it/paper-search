@@ -26,7 +26,7 @@
 <main class="wrap">
 
   <form id="search-form" class="searchbar" autocomplete="off">
-    <input id="q" name="q" type="search" placeholder="输入关键词，如：深度学习 故障诊断 / transformer fault diagnosis" aria-label="检索关键词">
+    <input id="q" name="q" type="search" placeholder="输入关键词，如：植物抗旱基因 / CRISPR 基因编辑 / gut microbiome" aria-label="检索关键词">
     <button type="submit" id="go">检 索</button>
   </form>
 
@@ -75,7 +75,7 @@
     <h2>匹配度是怎么算的</h2>
     <p>把关键词拆成词项，逐个在论文各字段中查找并加权：<b>标题 100%</b>、<b>关键词 85%</b>、<b>摘要 55%</b>、<b>作者 / 期刊 20%</b>；稀有词项权重更高。整句原样出现在标题额外 +6，出现在摘要 +3。全部关键词都命中标题约为 100%。</p>
     <p>中文关键词会先机器翻译成英文，中英两版同时检索，<b>匹配度取较高的那一版</b>，所以英文论文不会被中文查询漏掉。</p>
-    <p class="dim">匹配度是本站对「关键词相关性」的估算，不是平台官方指标；它只反映字面命中，不判断论文质量，请结合被引、期刊与摘要自行判断。译文由 Bing / MyMemory 机器翻译，仅供快速浏览，以原文为准。</p>
+    <p class="dim">匹配度是本站对「关键词相关性」的估算，不是平台官方指标；它只反映字面命中，不判断论文质量，请结合被引、期刊与摘要自行判断。译文由 Bing / Google / MyMemory 机器翻译，仅供快速浏览，以原文为准。</p>
   </section>
 
   <section class="cn-links" id="cnLinks" hidden>
@@ -90,7 +90,7 @@
   </section>
 
   <footer class="foot">
-    <p>数据来自 PubMed（已排除临床试验/病例报告）、bioRxiv 与 Nature 生物学子刊（OpenAlex / Crossref 索引）、OpenAlex（生物学领域）、arXiv q-bio、Europe PMC、Semantic Scholar 的公开接口，全部可在国内网络直连，不依赖 Google 服务。检索结果按 DOI / 标题去重合并。</p>
+    <p>数据来自 PubMed（已排除临床试验/病例报告）、bioRxiv 与 Nature 生物学子刊（OpenAlex / Crossref 索引）、OpenAlex（生物学领域）、arXiv q-bio、Europe PMC、Semantic Scholar 的公开接口，页面全部可在国内网络直连；翻译在服务器端完成，页面不加载任何 Google 资源。检索结果按 DOI / 标题去重合并。</p>
     <p class="lan" id="lanLine"></p>
   </footer>
 </main>
