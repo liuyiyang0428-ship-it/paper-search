@@ -101,7 +101,8 @@ app.get('/api/search', async (req, res) => {
       try {
         const r = await translateText(q, 'en');
         const t = (r.text || '').trim();
-        if (t && t.toLowerCase() !== q.toLowerCase()) queryEn = t;
+        const valid = t.length >= 2 && /[a-z]/i.test(t) && !/MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID/i.test(t);
+        if (valid && t.toLowerCase() !== q.toLowerCase()) queryEn = t;
       } catch (e) {
         console.error('[translate query]', e.message);
       }
@@ -193,7 +194,9 @@ app.get('/api/info', (req, res) => {
     }
     if (lan) break;
   }
-  res.json({ port: PORT, lan, host: req.hostname });
+  const host = req.hostname || '';
+  const isLocal = host === 'localhost' || host === '127.0.0.1' || /^192\.168\.|^10\.|^172\.(1[6-9]|2\d|3[01])\./.test(host);
+  res.json({ port: PORT, lan: isLocal ? lan : '', host });
 });
 
 app.get('*', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
