@@ -54,3 +54,16 @@ lib/match.js       关键词解析与匹配度计算
 lib/translate.js   Bing / MyMemory 翻译与缓存
 public/            前端（原生 JS，无 CDN 依赖）
 ```
+
+## 公网部署（Render）
+
+- 线上地址：https://paper-search-sq90.onrender.com
+- 仓库：https://github.com/liuyiyang0428-ship-it/paper-search
+- 平台：Render Free（Node），`render.yaml` 已带构建/启动/健康检查配置
+- 免费实例闲置约 15 分钟会休眠，下次打开冷启动 30–60 秒
+
+### 已知限制与处理
+
+- **OpenAlex / bioRxiv**：免费额度按出口 IP 计，Render 共享 IP 会被别人用光（429）。代码里内置了一个免费 OpenAlex key（$1/天，`lib/sources.js` 顶部），可用环境变量 `OPENALEX_KEY` 覆盖。
+- **服务器端翻译**：Render 机房 IP 上 Bing/Google/MyMemory 全部被限，`/api/translate` 会返回 502。前端已做兜底：中文查询在浏览器端用访问者自己的 IP 调 MyMemory 翻译，再以英文检索。
+- **自动部署**：Render 控制台里 Auto-Deploy 目前未生效，改完代码需在服务页点一次 Manual Deploy。
