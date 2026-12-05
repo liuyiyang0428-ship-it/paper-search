@@ -4,7 +4,7 @@ const express = require('express');
 const path = require('path');
 const { searchAll, SOURCE_META, dedupe } = require('./lib/sources');
 const { scorePapers } = require('./lib/match');
-const { translateText } = require('./lib/translate');
+const { translateText, googleTranslate, bingTranslate, myMemoryTranslate } = require('./lib/translate');
 
 const PORT = Number(process.env.PORT) || 8022;
 const app = express();
@@ -181,6 +181,38 @@ app.post('/api/translate', async (req, res) => {
 });
 
 app.get('/api/health', (req, res) => res.json({ ok: true, uptime: process.uptime() }));
+
+app.get('/api/diag', async (req, res) => {
+  const out = {};
+  const probe = async (name, fn) => {
+    const t0 = Date.now();
+    try {
+      const v = await fn();
+      out[name] = { ok: true, ms: Date.now() - t0, sample: String(v).slice(0, 80) };
+    } catch (e) {
+      out[name] = { ok: false, ms: Date.now() - t0, error: e.message };
+    }
+  };
+  await probe('google', () => googleTranslate('植物抗旱基因', 'zh-Hans', 'en'));
+  await probe('bing', () => bingTranslate('植物抗旱基因', 'zh-Hans', 'en'));
+  await probe('mymemory', () => myMemoryTranslate('植物抗旱基因', 'zh-Hans', 'en'));
+  await probe('openalex', async () => {
+    const r = await fetch('https://api.openalex.org/works?search=cancer&per-page=1');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return 'ok';
+  });
+  await probe('crossref', async () => {
+    const r = await fetch('https://api.crossref.org/works?query=cancer&rows=1');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return 'ok';
+  });
+  await probe('pubmed', async () => {
+    const r = await fetch('https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=cancer&retmax=1&retmode=json');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return 'ok';
+  });
+  res.json(out);
+});
 
 app.get('/api/info', (req, res) => {
   const nets = require('os').networkInterfaces();
