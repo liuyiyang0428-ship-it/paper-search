@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自然生物论文检索 · PaperFinder</title>
+<meta name="description" content="只检索自然生物与生命科学文献（不含临床医学），聚合 PubMed、bioRxiv、OpenAlex、arXiv q-bio、Nature 子刊，实时计算关键词匹配度并支持中英互译。">
+<link rel="stylesheet" href="/style.css?v=4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='24' font-size='24'%3E%E2%8C%95%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <div class="brand">
+      <span class="glyph">⌕</span>
+      <div>
+        <h1>自然生物论文检索</h1>
+        <p class="latin">PAPERFINDER · BIOLOGY</p>
+      </div>
+    </div>
+    <p class="masthead-note">只检索自然生物与生命科学文献 · 关键词匹配度即时计算</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <form id="search-form" class="searchbar" autocomplete="off">
+    <input id="q" name="q" type="search" placeholder="输入关键词，如：深度学习 故障诊断 / transformer fault diagnosis" aria-label="检索关键词">
+    <button type="submit" id="go">检 索</button>
+  </form>
+
+  <div class="examples" id="examples">
+    <span>试试</span>
+    <button type="button" data-q="肠道菌群">肠道菌群</button>
+    <button type="button" data-q="植物 抗旱 基因">植物 抗旱 基因</button>
+    <button type="button" data-q="CRISPR 基因编辑">CRISPR 基因编辑</button>
+    <button type="button" data-q="evolution cooperation">evolution cooperation</button>
+  </div>
+
+  <div class="history" id="history" hidden></div>
+
+  <section class="controls">
+    <div class="row">
+      <span class="control-label">平台</span>
+      <div class="sources" id="sources"></div>
+      <button type="button" class="link-btn" id="toggle-all">全选 / 全不选</button>
+    </div>
+    <div class="row secondary">
+      <label class="field">年份
+        <input type="number" id="yearFrom" placeholder="起" min="1800" max="2100" inputmode="numeric">
+        <span class="dash">—</span>
+        <input type="number" id="yearTo" placeholder="止" min="1800" max="2100" inputmode="numeric">
+      </label>
+      <label class="field slider">最低匹配度
+        <input type="range" id="minMatch" min="0" max="95" step="5" value="0">
+        <b id="minMatchVal">0%</b>
+      </label>
+      <label class="field check"><input type="checkbox" id="transToggle" checked> 中文关键词自动译英</label>
+      <label class="field">排序
+        <select id="sort">
+          <option value="match">匹配度</option>
+          <option value="cites">被引次数</option>
+          <option value="year">发表年份</option>
+        </select>
+      </label>
+      <button type="button" class="link-btn" id="export" disabled>导出 CSV</button>
+    </div>
+  </section>
+
+  <section id="status" class="status" aria-live="polite"></section>
+  <section id="results" class="results"></section>
+
+  <section class="explain">
+    <h2>匹配度是怎么算的</h2>
+    <p>把关键词拆成词项，逐个在论文各字段中查找并加权：<b>标题 100%</b>、<b>关键词 85%</b>、<b>摘要 55%</b>、<b>作者 / 期刊 20%</b>；稀有词项权重更高。整句原样出现在标题额外 +6，出现在摘要 +3。全部关键词都命中标题约为 100%。</p>
+    <p>中文关键词会先机器翻译成英文，中英两版同时检索，<b>匹配度取较高的那一版</b>，所以英文论文不会被中文查询漏掉。</p>
+    <p class="dim">匹配度是本站对「关键词相关性」的估算，不是平台官方指标；它只反映字面命中，不判断论文质量，请结合被引、期刊与摘要自行判断。译文由 Bing / MyMemory 机器翻译，仅供快速浏览，以原文为准。</p>
+  </section>
+
+  <section class="cn-links" id="cnLinks" hidden>
+    <h2>国内平台直达</h2>
+    <p class="dim">知网、万方等平台不开放检索接口，这里生成直达链接，点击后在新站内继续检索同一关键词。</p>
+    <div class="cn-btns">
+      <a id="linkCnki" target="_blank" rel="noopener">知网 CNKI ↗</a>
+      <a id="linkWanfang" target="_blank" rel="noopener">万方数据 ↗</a>
+      <a id="linkBaidu" target="_blank" rel="noopener">百度学术 ↗</a>
+      <a id="linkCqvip" target="_blank" rel="noopener">维普期刊 ↗</a>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p>数据来自 PubMed（已排除临床试验/病例报告）、bioRxiv 与 Nature 生物学子刊（OpenAlex / Crossref 索引）、OpenAlex（生物学领域）、arXiv q-bio、Europe PMC、Semantic Scholar 的公开接口，全部可在国内网络直连，不依赖 Google 服务。检索结果按 DOI / 标题去重合并。</p>
+    <p class="lan" id="lanLine"></p>
+  </footer>
+</main>
+
+<script src="/app.js?v=4"></script>
+</body>
+</html>

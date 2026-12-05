@@ -1,0 +1,16 @@
+[Unit]
+Description=PaperFinder - natural biology paper search
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/paperfinder
+ExecStart=/usr/bin/node server.js
+Environment=PORT=8022
+Environment=NODE_ENV=production
+Restart=always
+RestartSec=3
+User=www-data
+
+[Install]
+WantedBy=multi-user.target

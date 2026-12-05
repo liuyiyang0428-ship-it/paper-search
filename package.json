@@ -1,0 +1,22 @@
+{
+  "name": "paper-search",
+  "version": "1.0.0",
+  "description": "自然生物论文检索：多源文献聚合、关键词匹配度、中英翻译",
+  "main": "index.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.22.3",
+    "fast-xml-parser": "^5.12.1"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
