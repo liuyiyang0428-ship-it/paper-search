@@ -546,3 +546,5 @@ fetch('/api/info')
 
 const initialQ = new URLSearchParams(location.search).get('q');
 if (initialQ) runSearch(initialQ);
+
+// autoDeployProbe
